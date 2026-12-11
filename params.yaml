@@ -1,9 +1,8 @@
 prepare:
   test_size: 0.2
-  seed: 42
-
+  random_state: 7
 train:
-  model: random_forest   # or logistic_regression
   n_estimators: 200
-  max_depth: null
-  seed: 42
+  min_samples_leaf: 2
+  class_weight: balanced
+  random_state: 7

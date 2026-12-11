@@ -1,0 +1,16 @@
+# Operating envelopes for this AI4I feed. Bounds are inclusive.
+columns:
+  UDI: {type: integer, min: 1, max: 10000, nullable: false, unique: true}
+  Product ID: {type: string, pattern: '^[LMH][0-9]{5}$', nullable: false, unique: true}
+  Type: {type: string, values: [L, M, H], nullable: false}
+  Air temperature [K]: {type: number, min: 295, max: 305, nullable: false}
+  Process temperature [K]: {type: number, min: 305, max: 315, nullable: false}
+  Rotational speed [rpm]: {type: integer, min: 1000, max: 3000, nullable: false}
+  Torque [Nm]: {type: number, min: 0, max: 85, nullable: false}
+  Tool wear [min]: {type: integer, min: 0, max: 300, nullable: false}
+  Machine failure: {type: integer, values: [0, 1], nullable: false}
+  TWF: {type: integer, values: [0, 1], nullable: false}
+  HDF: {type: integer, values: [0, 1], nullable: false}
+  PWF: {type: integer, values: [0, 1], nullable: false}
+  OSF: {type: integer, values: [0, 1], nullable: false}
+  RNF: {type: integer, values: [0, 1], nullable: false}

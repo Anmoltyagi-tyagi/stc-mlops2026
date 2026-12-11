@@ -1,0 +1,95 @@
+schema: '2.0'
+stages:
+  validate:
+    cmd: python src/validate.py
+    deps:
+    - path: data/raw/ai4i2020.csv
+      hash: md5
+      md5: f0adaa9c5e25366c6df1cc2684479871
+      size: 522048
+    - path: data_contract.yaml
+      hash: md5
+      md5: 8f8efa075cc7291399dfbec3461b96f8
+      size: 1011
+    - path: requirements.txt
+      hash: md5
+      md5: 8b3bb537622353633562f56aee324aa7
+      size: 195
+    - path: src/validate.py
+      hash: md5
+      md5: fd4f832b75a56580999bab5c9680515b
+      size: 3686
+    outs:
+    - path: data/validated/ai4i2020.csv
+      hash: md5
+      md5: f0adaa9c5e25366c6df1cc2684479871
+      size: 522048
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+    - path: data/validated/ai4i2020.csv
+      hash: md5
+      md5: f0adaa9c5e25366c6df1cc2684479871
+      size: 522048
+    - path: requirements.txt
+      hash: md5
+      md5: 8b3bb537622353633562f56aee324aa7
+      size: 195
+    - path: src/prepare.py
+      hash: md5
+      md5: a43d0069146b2b23c214a58cf0b135fb
+      size: 1107
+    params:
+      params.yaml:
+        prepare:
+          test_size: 0.2
+          random_state: 7
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: ea92eec8b5e9f8d4655c0e1b170e1714.dir
+      size: 295224
+      nfiles: 3
+  train:
+    cmd: python src/train.py
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: ea92eec8b5e9f8d4655c0e1b170e1714.dir
+      size: 295224
+      nfiles: 3
+    - path: data/validated/ai4i2020.csv
+      hash: md5
+      md5: f0adaa9c5e25366c6df1cc2684479871
+      size: 522048
+    - path: requirements.txt
+      hash: md5
+      md5: 8b3bb537622353633562f56aee324aa7
+      size: 195
+    - path: src/train.py
+      hash: md5
+      md5: 3ea5e460a54046236c9fc510a5e765b7
+      size: 3884
+    params:
+      params.yaml:
+        prepare:
+          test_size: 0.2
+          random_state: 7
+        train:
+          n_estimators: 200
+          min_samples_leaf: 2
+          class_weight: balanced
+          random_state: 7
+    outs:
+    - path: outputs/confusion_matrix.png
+      hash: md5
+      md5: 3012027872a303f3fc0daccf228f5f29
+      size: 20748
+    - path: outputs/metrics.json
+      hash: md5
+      md5: db18165497df1200129a769593b5b1ea
+      size: 100
+    - path: outputs/model.joblib
+      hash: md5
+      md5: 355e7d3285464b2f0972b3145678369c
+      size: 5970930

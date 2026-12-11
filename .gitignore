@@ -17,3 +17,10 @@ mlflow.db
 
 # Outputs
 metrics.json
+
+# Assignment 1
+.venv*/
+.dvc-storage/
+tracking/
+/outputs/run.json
+!/outputs/metrics.json

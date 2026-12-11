@@ -1,33 +1,35 @@
-"""Split the raw AI4I data into train and test sets (stratified on Machine failure).
-
-usage: python src/prepare.py   ->  data/processed/train.csv, data/processed/test.csv
-"""
-import pathlib
+import json
+from pathlib import Path
 
 import pandas as pd
 import yaml
 from sklearn.model_selection import train_test_split
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-RAW = ROOT / "data" / "raw" / "ai4i2020.csv"
-OUT = ROOT / "data" / "processed"
-
 TARGET = "Machine failure"
-# Failure-mode columns describe the failure itself: using them as features is target leakage.
-LEAKY = ["TWF", "HDF", "PWF", "OSF", "RNF"]
-IDS = ["UDI", "Product ID"]
+FEATURES = [
+    "Type",
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]",
+]
 
 
 def main():
-    p = yaml.safe_load((ROOT / "params.yaml").read_text())["prepare"]
-    df = pd.read_csv(RAW, encoding="utf-8-sig")
-    df = df.drop(columns=IDS + LEAKY)
-    df["Type"] = df["Type"].map({"L": 0, "M": 1, "H": 2})
-    train, test = train_test_split(df, test_size=p["test_size"], random_state=p["seed"], stratify=df[TARGET])
-    OUT.mkdir(parents=True, exist_ok=True)
-    train.to_csv(OUT / "train.csv", index=False)
-    test.to_csv(OUT / "test.csv", index=False)
-    print(f"train={len(train)} test={len(test)} failure rate={df[TARGET].mean():.3%}")
+    params = yaml.safe_load(Path("params.yaml").read_text())["prepare"]
+    frame = pd.read_csv("data/validated/ai4i2020.csv", usecols=[*FEATURES, TARGET])
+    train, test = train_test_split(frame, stratify=frame[TARGET], **params)
+
+    directory = Path("data/processed")
+    directory.mkdir(parents=True, exist_ok=True)
+    balance = {}
+    for name, split in (("train", train), ("test", test)):
+        split.to_csv(directory / f"{name}.csv", index=False)
+        counts = split[TARGET].value_counts().reindex([0, 1], fill_value=0)
+        balance[name] = {"no_failure": int(counts[0]), "failure": int(counts[1])}
+    (directory / "class_balance.json").write_text(json.dumps(balance, indent=2) + "\n")
+    print(json.dumps(balance, indent=2))
 
 
 if __name__ == "__main__":

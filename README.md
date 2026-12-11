@@ -60,6 +60,64 @@ python src/validate.py
 The dataset is **not** committed to Git on purpose: in Assignment 1 you will version it with DVC (`dvc add data/raw/ai4i2020.csv`).
 More starter files (Docker, monitoring stack, sample maintenance documents) will be added later in the week, before the sessions that need them.
 
+## Assignment 1 solution
+
+Versioned, validated data and a logged baseline, verified with Python 3.11.18.
+The accompanying Git bundle preserves the tested commit and the original
+program template history. To use it, run
+`git clone stc-mlops-a1.bundle stc-mlops-a1` beside the bundle.
+
+If you are publishing this checkout, create an empty GitHub repository
+under your account, without an initial README, then update the clone's
+`origin` and push `main`. This preserves the commit shown in the report.
+If you already generated a GitHub repository with **Use this template**,
+apply the Assignment 1 commit there instead and update the report with the
+new commit hash.
+
+### Reproduce
+
+Run in a Python 3.11 environment from the repository root. In Windows, use
+Git Bash or activate the environment with the appropriate shell command.
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+
+python scripts/get_data.py
+dvc add data/raw/ai4i2020.csv
+dvc push data/raw/ai4i2020.csv.dvc
+dvc dag
+dvc repro
+python src/demo_corruption.py
+dvc metrics show
+cat data/processed/class_balance.json
+```
+
+The existing Git checkout is already DVC-initialized. The default remote
+named `local` resolves to `.dvc-storage/` in the checkout and is created by
+the first push. The public UCI download bootstraps the identical input in a
+fresh checkout whose local remote has no cache yet. The raw input is
+tracked by DVC and excluded from Git.
+
+If generated outputs are absent and you want an additional MLflow run, use
+`dvc repro --force train`. The initial run in a fresh checkout executes the
+stages when the DVC cache and generated outputs are absent.
+
+### Inspect the MLflow run
+
+From the same directory, after reproduction:
+
+```bash
+mlflow ui --backend-store-uri sqlite:///tracking/mlflow.db --host 127.0.0.1 --port 5000
+```
+
+Open http://127.0.0.1:5000 and select experiment
+`STC-A1-AnmolTyagi-S24CSEU0634`. The current run ID is in
+`outputs/run.json`. The artifact tab contains `confusion_matrix.png`.
+The DVC data tag is read from the raw dependency in the validate stage of
+`dvc.lock` and checked against the validated CSV.
+
 ## Dataset credit
 
 S. Matzka, "Explainable Artificial Intelligence for Predictive Maintenance Applications", Third International Conference on Artificial Intelligence for Industries (AI4I), 2020.
