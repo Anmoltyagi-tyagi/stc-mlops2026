@@ -62,7 +62,7 @@ More starter files (Docker, monitoring stack, sample maintenance documents) will
 
 ## Assignment 1 solution
 
-Versioned, validated data and a logged baseline, verified with Python 3.11.18.
+Versioned, validated data and a logged baseline, verified with Python 3.12.8.
 The accompanying Git bundle preserves the tested commit and the original
 program template history. To use it, run
 `git clone stc-mlops-a1.bundle stc-mlops-a1` beside the bundle.
