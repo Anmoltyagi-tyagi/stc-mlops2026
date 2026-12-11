@@ -55,7 +55,7 @@ python src/validate.py
 | `src/prepare.py` | Stratified train/test split into `data/processed/` |
 | `src/train.py` | Baseline classifier (Assignment 1: add MLflow logging) |
 | `params.yaml` | Parameters used by `prepare` and `train` |
-| `.devcontainer/` | Codespaces configuration (Python 3.11) |
+| `.devcontainer/` | Codespaces configuration (Python 3.12) |
 
 The dataset is **not** committed to Git on purpose: in Assignment 1 you will version it with DVC (`dvc add data/raw/ai4i2020.csv`).
 More starter files (Docker, monitoring stack, sample maintenance documents) will be added later in the week, before the sessions that need them.
