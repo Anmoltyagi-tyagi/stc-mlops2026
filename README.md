@@ -23,7 +23,7 @@ Or open `notebooks/day1_break_the_model.ipynb` in your own set-up (below).
 2. In your copy, click **Code → Codespaces → Create codespace on main**.
 3. Wait for set-up to finish: it installs `requirements.txt` and downloads the dataset automatically.
 
-**Option 2: Your laptop (Python 3.11)**
+**Option 2: Your laptop (Python 3.12)**
 ```bash
 git clone <your copy of this repository>
 cd <repository folder>
@@ -76,11 +76,11 @@ new commit hash.
 
 ### Reproduce
 
-Run in a Python 3.11 environment from the repository root. In Windows, use
+Run in a Python 3.12 environment from the repository root. In Windows, use
 Git Bash or activate the environment with the appropriate shell command.
 
 ```bash
-python3.11 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 
