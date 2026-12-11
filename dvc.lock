@@ -42,12 +42,12 @@ stages:
     params:
       params.yaml:
         prepare:
-          test_size: 0.2
+          test_size: 0.25
           random_state: 7
     outs:
     - path: data/processed
       hash: md5
-      md5: 13b982280f10a129311b471d200a2185.dir
+      md5: bee125f57e94d19bc2e9dcf83ca4f656.dir
       size: 305236
       nfiles: 3
   train:
@@ -55,7 +55,7 @@ stages:
     deps:
     - path: data/processed
       hash: md5
-      md5: 13b982280f10a129311b471d200a2185.dir
+      md5: bee125f57e94d19bc2e9dcf83ca4f656.dir
       size: 305236
       nfiles: 3
     - path: data/validated/ai4i2020.csv
@@ -73,7 +73,7 @@ stages:
     params:
       params.yaml:
         prepare:
-          test_size: 0.2
+          test_size: 0.25
           random_state: 7
         train:
           n_estimators: 200
@@ -83,13 +83,13 @@ stages:
     outs:
     - path: outputs/confusion_matrix.png
       hash: md5
-      md5: 9b0226039b43f1434ac6eea8ed890831
-      size: 19029
+      md5: 59835eae104dad3ca071b818bced7ca4
+      size: 19342
     - path: outputs/metrics.json
       hash: md5
-      md5: aa9097341de225057146d8d5bad7960d
-      size: 105
+      md5: 489f4501898b4b24e9e4665e32806bc9
+      size: 106
     - path: outputs/model.joblib
       hash: md5
-      md5: 22c7e66a1bb316edd81572d2ae376326
-      size: 5970898
+      md5: 187ace33741ef22d4c4303bebdd3ddf8
+      size: 5534418

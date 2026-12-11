@@ -1,5 +1,5 @@
 {
-  "accuracy": 0.984,
-  "f1_failure": 0.7288135593220338,
-  "recall_failure": 0.6323529411764706
+  "accuracy": 0.9824,
+  "f1_failure": 0.6857142857142857,
+  "recall_failure": 0.5647058823529412
 }
