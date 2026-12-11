@@ -1,0 +1,11 @@
+{
+  "name": "STC-MLOps2026",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "postCreateCommand": "pip install -r requirements.txt && python scripts/get_data.py",
+  "forwardPorts": [5000, 8888],
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "ms-toolsai.jupyter"]
+    }
+  }
+}

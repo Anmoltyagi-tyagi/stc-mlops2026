@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Data: tracked with DVC, never with git
+data/raw/*.csv
+data/processed/
+*.zip
+
+# MLflow
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Outputs
+metrics.json
