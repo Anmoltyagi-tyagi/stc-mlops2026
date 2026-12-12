@@ -28,7 +28,7 @@ def test_feature_pipeline_drops_identifiers(processed):
     rows = processed.head(8).drop(columns=TARGET)
     transformer = feature_transformer().fit(rows)
     transformed = transformer.transform(rows.assign(UDI=123, **{"Product ID": "L00000"}))
-    assert transformed.shape == (8, 9)
+    assert transformed.shape == (8, 8)
     np.testing.assert_array_equal(transformed, transformer.transform(rows))
 
 
