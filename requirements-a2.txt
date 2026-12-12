@@ -1,0 +1,6 @@
+-r requirements.txt
+optuna==4.6.0
+prefect==3.6.9
+pytest==9.0.2
+ruff==0.14.10
+fastapi==0.124.4

@@ -1,3 +1,4 @@
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -104,5 +105,16 @@ def main():
     print(f"Confusion matrix (actual rows, predicted columns): {matrix.tolist()}")
 
 
+def run_tuned():
+    from src.search_a2 import train_tuned
+
+    return train_tuned(data_version())
+
+
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--tune", action="store_true", help="Run the Assignment 2 MLflow search.")
+    if parser.parse_args().tune:
+        print(json.dumps(run_tuned(), indent=2))
+    else:
+        main()
