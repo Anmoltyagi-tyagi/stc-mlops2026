@@ -1,0 +1,35 @@
+name: Assignment 2 CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Ruff and pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      DVC_NO_ANALYTICS: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-a2.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-a2.txt
+      - name: Lint
+        run: ruff check src scripts tests
+      - name: Fetch and prepare versioned data
+        run: |
+          python scripts/get_data.py
+          dvc repro --force prepare
+      - name: Run pytest
+        run: python -m pytest -v

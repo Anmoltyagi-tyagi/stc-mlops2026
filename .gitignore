@@ -24,3 +24,8 @@ metrics.json
 tracking/
 /outputs/run.json
 !/outputs/metrics.json
+
+# Assignment 2
+/outputs/assignment2/
+.ruff_cache/
+.pytest_cache/

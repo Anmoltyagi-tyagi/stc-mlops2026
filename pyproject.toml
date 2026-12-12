@@ -1,0 +1,6 @@
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/train.py" = ["E402"]
+"src/search_a2.py" = ["E402"]

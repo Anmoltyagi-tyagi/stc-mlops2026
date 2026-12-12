@@ -127,3 +127,45 @@ AI4I 2020 Predictive Maintenance Dataset, UCI Machine Learning Repository, licen
 
 Program Coordinators: Dr. Gaurav Tripathi (Bennett University) and Dr. Vishal Krishna Singh (University of Essex, UK).
 Questions during the program: the program WhatsApp group or the daily Q&A hour.
+
+## Assignment 2 · Tuning, registry, and CI
+
+Install the Assignment 2 tools in Python 3.11 with
+`python -m pip install -r requirements-a2.txt`. In separate terminals, run
+these servers from the repository root:
+
+```bash
+mlflow server --backend-store-uri sqlite:///mlflow.db --artifacts-destination ./mlartifacts --host 127.0.0.1 --port 5000 --workers 1
+prefect server start --host 127.0.0.1 --port 4200
+```
+
+Then run the flow with both servers reachable:
+
+```bash
+export MLFLOW_TRACKING_URI=http://127.0.0.1:5000
+export PREFECT_API_URL=http://127.0.0.1:4200/api
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python -m src.assignment2_flow
+```
+
+In PowerShell use `$env:MLFLOW_TRACKING_URI = "http://127.0.0.1:5000"`
+and `$env:PREFECT_API_URL = "http://127.0.0.1:4200/api"`.
+The original `dvc repro` still runs the Assignment 1 baseline.
+`python -m src.train --tune` runs only the tracked search after the DVC
+prepare stage. The flow also promotes the selected model to
+`models:/ai4i-clf@champion` and scores the first five held-out rows.
+
+To run the CI checks locally:
+
+```bash
+python scripts/get_data.py
+dvc repro --force prepare
+ruff check src scripts tests
+python -m pytest -v
+```
+
+Model selection uses a validation split within the training set. The designated
+DVC test set is held back until the winner and its threshold are fixed. The test
+suite reproduces the same seeded selection without either local server. The
+0.55 recall floor is a regression guard against the Assignment 1 recall of
+approximately 0.565. It is not an industrial release target.
