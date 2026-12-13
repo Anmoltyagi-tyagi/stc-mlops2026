@@ -1,0 +1,4 @@
+-r requirements-a2.txt
+-r requirements-serving.txt
+locust==2.37.8
+playwright==1.58.0

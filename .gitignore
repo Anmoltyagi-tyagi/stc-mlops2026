@@ -29,3 +29,6 @@ tracking/
 /outputs/assignment2/
 .ruff_cache/
 .pytest_cache/
+
+# Assignment 3 generated evidence
+/outputs/assignment3/

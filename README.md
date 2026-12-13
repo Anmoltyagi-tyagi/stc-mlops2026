@@ -169,3 +169,19 @@ DVC test set is held back until the winner and its threshold are fixed. The test
 suite reproduces the same seeded selection without either local server. The
 0.55 recall floor is a regression guard against the Assignment 1 recall of
 approximately 0.565. It is not an industrial release target.
+
+## Assignment 3 · Containerised API and canary
+
+From the repository root on a Linux machine with Docker and Chrome, install
+`requirements-a3.txt` and run `bash scripts/assignment3_run.sh`. The script
+builds `ai4i-api:0.1`, starts MLflow on loopback, recreates the Assignment 2
+champion, registers a shallower challenger and collects evidence under
+`outputs/assignment3/`. The GitHub Actions workflow runs the same recipe.
+
+`GET /health` reports readiness and loaded registry versions. `POST /predict`
+accepts only the six Day 1 measurement fields, including product Type.
+Both registry models are loaded at startup when `CANARY_WEIGHT` is positive.
+A value of `0.10` sends each valid request independently to the challenger
+with probability 0.10. Redeploy or restart with `CANARY_WEIGHT=0` to direct
+all traffic to the champion. Both the response and the audit log identify
+the alias, exact model version and request ID.
