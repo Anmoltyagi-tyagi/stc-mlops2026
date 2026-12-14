@@ -29,7 +29,7 @@ def grafana_capture(window):
         chrome = shutil.which("google-chrome")
         browser = driver.chromium.launch(executable_path=chrome, args=["--no-sandbox"])
         page = browser.new_page(viewport={"width": 1440, "height": 850}, device_scale_factor=2)
-        page.goto(f"http://127.0.0.1:3000/d/ai4i-a4/ai4i-monitoring?var-window={window}&kiosk",
+        page.goto(f"http://127.0.0.1:3000/d/ai4i-a4/ai4i-monitoring?var-window={window}",
                   wait_until="networkidle", timeout=30000)
         page.get_by_text("HTTP 422 rejections", exact=True).first.wait_for(timeout=18000)
         page.get_by_text("Mean failure probability (accepted rows)", exact=True).first.wait_for(timeout=18000)
