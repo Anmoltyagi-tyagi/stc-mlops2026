@@ -9,15 +9,12 @@ import time
 
 from evidently import DataDefinition, Dataset, Report
 from evidently.metrics import ValueDrift
-import matplotlib
 import pandas as pd
+import plotly.graph_objects as go
 from playwright.sync_api import sync_playwright
 import requests
 
 from src.model_a2 import FEATURES
-
-matplotlib.use("Agg")
-from matplotlib import pyplot as plt
 
 OUT = Path("outputs/assignment4")
 PSI_GATE = .2
@@ -64,23 +61,35 @@ def calculate(reference, current, window):
     snapshot = Report([ValueDrift(column=c, method="psi", threshold=PSI_GATE) for c in FEATURES])
     report = snapshot.run(Dataset.from_pandas(current, data_definition=definition),
                           Dataset.from_pandas(reference, data_definition=definition))
-    report.save_html(OUT / f"evidently-{window}.html")
+    report.save_html(str(OUT / f"evidently-{window}.html"))
     data = report.dict()
     (OUT / f"evidently-{window}.json").write_text(json.dumps(data, indent=2))
-    return {m["config"]["column"]: float(m["value"]) for m in data["metrics"]}
+    scores = {m["config"]["column"]: float(m["value"]) for m in data["metrics"]}
+    if window == "drift":
+        distribution_plots(report.dump_dict()["widgets"], data["metrics"], scores)
+    return scores
 
 
-def distribution_plots(reference, shifted, scores):
-    for index, col in enumerate([TORQUE, *TEMPERATURES], 1):
-        fig, ax = plt.subplots(figsize=(7.5, 2.45), layout="constrained")
-        bins = pd.cut(pd.concat([reference[col], shifted[col]]), bins=24, retbins=True)[1]
-        for values, title, color in [(reference[col], "Training reference", "#285e9b"),
-                                      (shifted[col], "Drifted replay (raw)", "#bb4e21")]:
-            ax.hist(values, bins=bins, density=True, alpha=.55, label=title, color=color)
-        ax.set(title=f"{col} · Evidently PSI {scores[col]:.3f}", xlabel=col, ylabel="Density")
-        ax.legend(frameon=False)
-        fig.savefig(OUT / f"drift-{index}.png", dpi=160)
-        plt.close(fig)
+def distribution_plots(widgets, metrics, scores):
+    metrics_by_column = {m["config"]["column"]: m["id"] for m in metrics}
+    with sync_playwright() as driver:
+        browser = driver.chromium.launch(
+            executable_path=shutil.which("google-chrome"), args=["--no-sandbox"],
+        )
+        page = browser.new_page(viewport={"width": 1140, "height": 380}, device_scale_factor=2)
+        for index, col in enumerate([TORQUE, *TEMPERATURES], 1):
+            metric_id = metrics_by_column[col]
+            chart = next(
+                tab["widget"]["params"]
+                for widget in widgets if metric_id in widget.get("linked_metrics", [])
+                for tab in widget.get("tabs", []) if tab["title"] == "DATA DISTRIBUTION"
+            )
+            figure = go.Figure(chart)
+            figure.update_layout(title=f"{col} · Evidently PSI {scores[col]:.3f}",
+                                 width=1130, height=355, margin=dict(t=52, b=55, l=62, r=24))
+            page.set_content(figure.to_html(include_plotlyjs=True, full_html=False))
+            page.locator(".main-svg").first.wait_for()
+            page.locator(".plotly-graph-div").screenshot(path=str(OUT / f"drift-{index}.png"))
 
 
 def main():
@@ -107,7 +116,6 @@ def main():
     result = {"training_rows": len(reference), "psi_threshold": PSI_GATE, "scores": scores, "alerts": alerts}
     (OUT / "drift.json").write_text(json.dumps(result, indent=2) + "\n")
     assert alerts["drift"]["trigger_fired"], "Simulated drift did not activate the trigger."
-    distribution_plots(reference, shifted, scores["drift"])
 
 
 if __name__ == "__main__":
