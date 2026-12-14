@@ -185,3 +185,19 @@ A value of `0.10` sends each valid request independently to the challenger
 with probability 0.10. Redeploy or restart with `CANARY_WEIGHT=0` to direct
 all traffic to the champion. Both the response and the audit log identify
 the alias, exact model version and request ID.
+
+## Assignment 4 · Monitoring and edge inference
+
+On Linux with Docker Compose and Chrome, install `requirements-a4.txt` and run
+`bash scripts/assignment4_run.sh`. This repository provisions Prometheus and Grafana
+via `docker-compose.yml`, captures replay-window dashboards, and benchmarks an
+MLP and two ONNX exports inside a one-CPU, 512 MiB container. Reports and
+measurements are written to `outputs/assignment4/`. The Assignment 4 workflow
+uploads that directory as an artifact.
+
+The Day 1 API contract stays active during replay. Requests rejected by the
+contract appear in the dashboard as HTTP 422. Evidently processes the raw
+pre-validation window so rejected measurements still contribute to drift
+detection. Its trigger requests review before retraining. The model benchmark
+uses the same eight encoded inputs (five measurements and three Type indicators)
+and the same validation-selected decision threshold for all three models.

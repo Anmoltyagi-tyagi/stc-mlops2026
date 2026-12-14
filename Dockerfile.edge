@@ -1,0 +1,7 @@
+FROM python:3.11-slim
+ENV OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONUNBUFFERED=1
+WORKDIR /app
+COPY requirements-edge.txt .
+RUN python -m pip install --no-cache-dir -r requirements-edge.txt
+COPY src/edge_a4.py src/edge_a4.py
+ENTRYPOINT ["python", "-m", "src.edge_a4"]

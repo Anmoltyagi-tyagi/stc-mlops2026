@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import random
+import time
 import uuid
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -16,6 +17,8 @@ import yaml
 from fastapi import FastAPI, Request
 from mlflow import MlflowClient
 from pydantic import BaseModel, ConfigDict, Field
+
+from src.monitoring import LATENCY, METRICS_APP, PREDICTIONS, PROBABILITY, REQUESTS, monitoring_window
 
 MODEL_NAME = "ai4i-clf"
 CONTRACT = yaml.safe_load(
@@ -82,6 +85,26 @@ async def lifespan(app):
 app = FastAPI(title="STC-MLOps2026 · AI4I API", version="0.1", lifespan=lifespan)
 
 
+app.mount("/metrics", METRICS_APP)
+
+
+@app.middleware("http")
+async def record_http_metrics(request, call_next):
+    path = request.url.path
+    if path not in {"/health", "/predict"}:
+        return await call_next(request)
+    window = monitoring_window(request)
+    start = time.perf_counter()
+    status = 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        REQUESTS.labels(window, path, status).inc()
+        LATENCY.labels(window, path).observe(time.perf_counter() - start)
+
+
 @app.get("/health")
 def health(request: Request):
     return {
@@ -103,6 +126,9 @@ def predict(payload: PredictionInput, request: Request):
     row = pd.DataFrame([payload.model_dump(mode="json", by_alias=True)])
     probability = float(selected.estimator.predict_proba(row)[0, 1])
     label = int(probability >= selected.estimator.threshold)
+    window = monitoring_window(request)
+    PREDICTIONS.labels(window, str(label)).inc()
+    PROBABILITY.labels(window).observe(probability)
     result = Prediction(
         failure_probability=probability, predicted_label=label,
         model_version=selected.version, model_alias=alias, request_id=uuid.uuid4().hex,

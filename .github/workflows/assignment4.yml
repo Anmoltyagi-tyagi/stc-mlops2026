@@ -1,0 +1,41 @@
+name: Assignment 4 monitoring and edge evidence
+
+on:
+  push:
+    branches: [assignment-4]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitoring-and-edge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MLFLOW_TRACKING_URI: http://127.0.0.1:5000
+      AI4I_MONITORING_REPLAY: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      DVC_NO_ANALYTICS: 'true'
+      PREFECT_SERVER_ANALYTICS_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: 'requirements*.txt'
+      - run: python -m pip install -r requirements-a4.txt
+      - run: |
+          ruff check src scripts tests locustfile.py
+          python -m pytest -q tests/test_serving.py
+      - name: Run monitoring and constrained edge benchmark
+        run: bash scripts/assignment4_run.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: assignment-4-evidence
+          path: outputs/assignment4/
+          if-no-files-found: error

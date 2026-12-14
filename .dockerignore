@@ -4,3 +4,8 @@
 !data_contract.yaml
 !src/
 !src/api.py
+
+!src/monitoring.py
+!Dockerfile.edge
+!requirements-edge.txt
+!src/edge_a4.py
