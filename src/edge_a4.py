@@ -90,7 +90,7 @@ def main():
         encode(train), train[TARGET], test_size=.25, stratify=train[TARGET], random_state=7,
     )
     pipeline = make_pipeline(StandardScaler(), MLPClassifier(
-        hidden_layer_sizes=(16, 8), alpha=.01, random_state=7, max_iter=450,
+        hidden_layer_sizes=(48, 24), alpha=.01, random_state=7, max_iter=450,
         early_stopping=True, n_iter_no_change=30, validation_fraction=.15,
     ))
     pipeline.fit(x_fit, y_fit, mlpclassifier__sample_weight=compute_sample_weight("balanced", y_fit))
